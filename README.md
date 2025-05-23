@@ -74,7 +74,7 @@ npm run test:ui
 
 ## Reports
 
-After running `npm run test:ui`, a HTML report will be generated as `cucumber-report.html` in the project root.
+After running `npm run test:ui`, a HTML report will be generated as `reports/cucumber-report.html` in the project root.
 
 ## Adding New Tests
 
