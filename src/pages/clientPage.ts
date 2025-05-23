@@ -83,7 +83,6 @@ export class ClientPage extends BasePage {
 
   async archiveClient(clientId: string) {
     const locator = this.elements.clientRowArchivedButton.replace('__CLIENT_ID__', clientId);
-    console.log(`Locator: ${locator}`);
     await this.waitForSelectorToBeVisible(locator);
     await this.click(locator);
     return this;

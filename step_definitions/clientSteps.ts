@@ -1,6 +1,47 @@
 import { Given, When, Then, DataTable } from '@cucumber/cucumber';
 import { expect } from '@playwright/test';
 import { CustomWorld } from '../support/world';
+import { generateFakeClient } from '../src/utils/fakeData'
+
+const createClient = async (world: CustomWorld, firstName: string, lastName: string, clientType: string) => {
+  if (firstName.toLowerCase() === 'random') {
+    firstName = world.faker.person.firstName() + ' ' + world.faker.string.alphanumeric(10);
+  }
+
+  if (lastName.toLowerCase() === 'random') {
+    lastName = world.faker.person.lastName();
+  }
+
+  const today = new Date();
+  const createdDate = today.toLocaleDateString('en-US', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  // Add to shareData
+
+  world.shareData.client = {
+    firstName,
+    lastName,
+    clientType,
+    createdDate: createdDate
+  };
+
+  await world.clientPage?.clickCreateClientButton();
+  await world.clientPage?.waitForSelector(world.clientPage?.elements.firstNameInput);
+  await world.clientPage?.waitForSelectorToBeVisible(world.clientPage?.elements.firstNameInput);
+  await world.clientPage?.fillFirstName(firstName);
+  await world.clientPage?.fillLastName(lastName);
+
+  if (clientType === 'Agency') {
+    await world.clientPage?.selectAgencyType();
+  } else if (clientType === 'Court') {
+    await world.clientPage?.selectCourtType();
+  }
+
+  await world.clientPage?.clickCreateButton();
+}
 
 Given(`I am on Clients page`, async function (this: CustomWorld) {
   await this.mainMenu?.clickClientsMenu();
@@ -14,43 +55,16 @@ When(`I create a new client with the following details:`, async function (this: 
   let lastName = data["Last Name"];
   const clientType = data["Client Type"];
 
-  if (firstName.toLowerCase() === 'random') {
-    firstName = this.faker.person.firstName() + ' ' + this.faker.string.alphanumeric(10);
-  }
+  await createClient(this, firstName, lastName, clientType);
+});
 
-  if (lastName.toLowerCase() === 'random') {
-    lastName = this.faker.person.lastName();
-  }
+When(`I create a new client with {string} and {string} with client type {string}`, async function (this: CustomWorld, firstName: string, lastName: string, clientType: string) {
+  await createClient(this, firstName, lastName, clientType);
+});
 
-  const today = new Date();
-  const createdDate = today.toLocaleDateString('en-US', {
-    day: '2-digit',
-    month: 'long',
-    year: 'numeric',
-  });
-
-  // Add to shareData
-
-  this.shareData.client = {
-    firstName,
-    lastName,
-    clientType,
-    createdDate: createdDate
-  };
-
-  await this.clientPage?.clickCreateClientButton();
-  await this.clientPage?.waitForSelector(this.clientPage?.elements.firstNameInput);
-  await this.clientPage?.waitForSelectorToBeVisible(this.clientPage?.elements.firstNameInput);
-  await this.clientPage?.fillFirstName(firstName);
-  await this.clientPage?.fillLastName(lastName);
-
-  if (clientType === 'Agency') {
-    await this.clientPage?.selectAgencyType();
-  } else if (clientType === 'Court') {
-    await this.clientPage?.selectCourtType();
-  }
-
-  await this.clientPage?.clickCreateButton();
+When(`I create a random client`, async function (this: CustomWorld) {
+  const clientInfo = generateFakeClient();
+  await createClient(this, clientInfo.firstName, clientInfo.lastName, clientInfo.clientType);
 });
 
 
