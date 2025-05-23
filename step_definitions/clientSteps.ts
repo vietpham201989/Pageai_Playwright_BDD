@@ -104,6 +104,7 @@ When(`I am back to the Clients page`, async function (this: CustomWorld) {
   await this.clientDetailPage?.waitForTimeout(1000);
   await this.clientDetailPage?.clickBackToClientsLink();
   await this.clientPage?.waitForPageLoaded();
+  await this.clientDetailPage?.waitForTimeout(2000);
 });
 
 Then(`I should see the client in the list`, async function (this: CustomWorld) {
@@ -127,6 +128,7 @@ When(`I archive the client`, async function (this: CustomWorld) {
     await this.clientPage?.archivePopupShouldBeVisible('Archive client', `Are you sure you want to archive ${clientName}?`);
     await this.clientPage?.clickArchivePopupArchiveButton();
     await this.clientPage?.archiveNotificationShouldBeVisible('Success', `Client archived`);
+    await this.clientPage?.waitForTimeout(2000);
   }
 });
 

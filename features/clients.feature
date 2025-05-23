@@ -23,7 +23,8 @@ Feature: Clients Management
   Scenario: Search for a client
     Given I am on Clients page
     When I create a random client
-    And I am back to the Clients page
+    Then I should be navigated to the newly created client page
+    When I am back to the Clients page
     And I search for a client with the following details:
       | First Name | Last Name |
       | RANDOM     | RANDOM    |
@@ -33,6 +34,7 @@ Feature: Clients Management
   Scenario: Archive a client
     Given I am on Clients page
     When I create a random client
+    Then I should be navigated to the newly created client page
     And I am back to the Clients page
     And I archive the client
     Then I should not see the client in the list
