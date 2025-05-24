@@ -43,6 +43,7 @@ Before installing dependencies, you need to create a `.env` file in the project 
 ```bash
 # Base URL for the application
 BASE_URL=https://feat-qa-interview.pageai-web-app.pages.dev
+BASE_API_URL=https://api.pageai-test.co
 
 # Login credentials
 USERNAME=your_username
@@ -82,8 +83,7 @@ After running `npm run test:ui`, an HTML report will be generated as `reports/cu
 ## API Testing with GraphQL
 
 This framework supports API testing using GraphQL queries and mutations through the `apiHelper.ts` utility. GraphQL provides a more efficient way to request exactly the data you need from the API.
-
-For example, in this test suite we use GraphQL to create clients and archive clients.
+1=`For example, in this test suite we use GraphQL to create clients and archive clients.
 
 ## Adding New Tests
 
