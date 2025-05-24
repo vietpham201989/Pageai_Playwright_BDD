@@ -43,6 +43,18 @@ const createClient = async (world: CustomWorld, firstName: string, lastName: str
   await world.clientPage?.clickCreateButton();
 }
 
+const searchClient = async (world: CustomWorld, firstName: string, lastName: string) => {
+  if (firstName.toLowerCase() === 'random') {
+    firstName = world.shareData.client?.firstName ?? ""
+  }
+  if (lastName.toLowerCase() === 'random') {
+    lastName = world.shareData.client?.lastName ?? ""
+  }
+
+  const clientName = `${firstName} ${lastName}`;
+  await world.clientPage?.searchClient(clientName);
+}
+
 Given(`I am on Clients page`, async function (this: CustomWorld) {
   await this.mainMenu?.clickClientsMenu();
   await this.clientPage?.waitForPageLoaded();
@@ -140,18 +152,9 @@ Then(`I should not see the client in the list`, async function (this: CustomWorl
 });
 
 When(`I search for a client with the following details:`, async function (this: CustomWorld, dataTable: DataTable) {
-  const data = dataTable.hashes()[0];
+  searchClient(this, dataTable.hashes()[0]["First Name"], dataTable.hashes()[0]["Last Name"]);
+});
 
-  let firstName = data["First Name"];
-  let lastName = data["Last Name"];
-
-  if (firstName.toLowerCase() === 'random') {
-    firstName = this.faker.person.firstName() + ' ' + this.faker.string.alphanumeric(10);
-  }
-
-  if (lastName.toLowerCase() === 'random') {
-    lastName = this.faker.person.lastName();
-  }
-  const clientName = `${this.shareData.client?.firstName} ${this.shareData.client?.lastName}`;
-  await this.clientPage?.searchClient(clientName);
+When(`I search for a client with {string} and {string}`, async function (this: CustomWorld, firstName: string, lastName: string) {
+  await searchClient(this, firstName, lastName);
 });
