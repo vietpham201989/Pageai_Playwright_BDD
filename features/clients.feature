@@ -12,7 +12,7 @@ Feature: Clients Management
     Then I should be navigated to the newly created client page
     When I am back to the Clients page
     Then I should see the client in the list
-    When I archive the client
+    And I archive the client by API
 
     Examples:
       | First Name | Last Name | Client Type |
@@ -20,12 +20,10 @@ Feature: Clients Management
       | RANDOM     | RANDOM    | Court       |
 
   Scenario Outline: Search for a client
-    When I create a new client with "<First Name>" and "<Last Name>" with client type "<Client Type>"
-    Then I should be navigated to the newly created client page
-    When I am back to the Clients page
+    When I create a new client with "<First Name>" and "<Last Name>" and client type "<Client Type>" by API
     And I search for a client with "<First Name>" and "<Last Name>"
     Then I should see the client in the list
-    And I archive the client
+    And I archive the client by API
 
     Examples:
       | First Name | Last Name | Client Type |
@@ -33,9 +31,8 @@ Feature: Clients Management
       | RANDOM     | RANDOM    | Court       |
 
   Scenario Outline: Archive a client
-    When I create a new client with "<First Name>" and "<Last Name>" with client type "<Client Type>"
-    Then I should be navigated to the newly created client page
-    And I am back to the Clients page
+    When I create a new client with "<First Name>" and "<Last Name>" and client type "<Client Type>" by API
+    And I search for a client with "<First Name>" and "<Last Name>"
     And I archive the client
     Then I should not see the client in the list
 

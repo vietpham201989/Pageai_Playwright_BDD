@@ -18,7 +18,7 @@ export class ClientPage extends BasePage {
       cancelButton: this.page.locator(`//button[div[span[text()="Cancel"]]]`),
       clientsTable: this.page.locator(`//table[@data-testid="clients-table"]`),
       clientRow: `//tr[@data-testid="__CLIENT_ID__"]`,
-      clientRowName: `//tr[@data-testid="__CLIENT_ID__"]//div[@data-testid="client-name"]//span`,
+      clientRowName: `//tr[@data-testid="__CLIENT_ID__"]//div[@data-testid="client-name"]//span | //tr[@data-testid="__CLIENT_ID__"]//div[@data-testid="client-name"]//mark`,
       clientRowCreatedDate: `//tr[@data-testid="__CLIENT_ID__"]/td/div[text()="__TEXT__"]`,
       clientRowAssingedTo: `//tr[@data-testid="__CLIENT_ID__"]//div[@data-testid="assignee-name"]`,
       clientRowArchivedButton: `//tr[@data-testid="__CLIENT_ID__"]//button[@data-testid="archive-client"]`,
@@ -67,7 +67,10 @@ export class ClientPage extends BasePage {
   }
 
   async clientNameShouldBe(clientId: string, expectedName: string) {
-    expect(await this.page.locator(this.elements.clientRowName.replace('__CLIENT_ID__', clientId)).innerText()).toBe(expectedName);
+    const locator = this.elements.clientRowName.replace(/__CLIENT_ID__/g, clientId)
+    await this.waitForSelector(locator);
+    await this.waitForSelectorToBeVisible(locator);
+    expect((await this.page.locator(locator).innerText()).trim()).toContain(expectedName);
     
   }
 
@@ -77,7 +80,7 @@ export class ClientPage extends BasePage {
   }
 
   async clientAssignedToShouldBe(clientId: string, expectedName: string) {
-    expect(await this.page.locator(this.elements.clientRowAssingedTo.replace('__CLIENT_ID__', clientId)).innerText()).toBe(expectedName);
+    expect((await this.page.locator(this.elements.clientRowAssingedTo.replace('__CLIENT_ID__', clientId)).innerText()).trim()).toBe(expectedName);
     
   }
 

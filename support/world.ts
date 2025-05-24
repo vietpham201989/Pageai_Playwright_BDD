@@ -1,5 +1,5 @@
 import { setWorldConstructor, World, IWorldOptions } from '@cucumber/cucumber';
-import { BrowserContext, Browser, chromium, Page } from '@playwright/test';
+import { BrowserContext, Browser, chromium, Page, APIRequestContext } from '@playwright/test';
 import { ClientPage } from "../src/pages/clientPage";
 import { LoginPage } from "../src/pages/loginPage";
 import { MainMenu } from "../src/pages/mainMenu";
@@ -22,6 +22,7 @@ export interface CustomWorld extends World {
   browser: Browser | null;
   context: BrowserContext | null;
   page: Page | null;
+  apiContext: APIRequestContext | null;
   loginPage: LoginPage | null;
   mainMenu: MainMenu | null;
   clientPage: ClientPage | null;
@@ -37,6 +38,7 @@ export class PlaywrightWorld extends World implements CustomWorld {
   browser: Browser | null = null;
   context: BrowserContext | null = null;
   page: Page | null = null;
+  apiContext: APIRequestContext | null = null;
   loginPage: LoginPage | null = null;
   mainMenu: MainMenu | null = null;
   clientPage: ClientPage | null = null;
@@ -59,6 +61,7 @@ export class PlaywrightWorld extends World implements CustomWorld {
 
     // Create a new page
     this.page = await this.context.newPage();
+    this.apiContext = this.page.request;
     this.loginPage = new LoginPage(this.page);
     this.mainMenu = new MainMenu(this.page);
     this.clientPage = new ClientPage(this.page);

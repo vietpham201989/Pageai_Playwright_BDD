@@ -15,6 +15,7 @@ This project demonstrates a test automation framework using Playwright with Cucu
 │   │   ├── loginPage.ts          # Login page interactions
 │   │   └── mainMenu.ts           # Main menu navigation
 │   └── utils
+│       ├── apiHelper.ts          # Helper functions for API and GraphQL requests
 │       ├── fakeData.ts           # Utilities for generating test data
 │       └── types.ts              # TypeScript type definitions
 ├── step_definitions
@@ -23,6 +24,8 @@ This project demonstrates a test automation framework using Playwright with Cucu
 ├── support
 │   ├── hooks.ts                  # Before and After hooks
 │   └── world.ts                  # Custom World implementation
+├── reports
+│   └── cucumber-report.html      # Generated HTML test report
 ├── cucumber.js                   # Cucumber configuration
 ├── package.json                  # Project dependencies
 └── tsconfig.json                 # TypeScript configuration
@@ -76,6 +79,12 @@ npm run test:ui
 
 After running `npm run test:ui`, an HTML report will be generated as `reports/cucumber-report.html` in the project root.
 
+## API Testing with GraphQL
+
+This framework supports API testing using GraphQL queries and mutations through the `apiHelper.ts` utility. GraphQL provides a more efficient way to request exactly the data you need from the API.
+
+For example, in this test suite we use GraphQL to create clients and archive clients.
+
 ## Adding New Tests
 
 1. Create a new feature file in the `features` directory
@@ -112,4 +121,4 @@ When you create a new page object class in the `src/pages` directory, you need t
    }
    ```
 
-4. You can now access the page object in your step definitions using `this.world.newPage`
+4. You can now access the page object in your step definitions using `this.world.newPage`.

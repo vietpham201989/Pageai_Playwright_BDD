@@ -14,15 +14,31 @@ Given('I login to dashboard', async function (this: CustomWorld) {
   await this.loginPage?.clickContinue();
   await this.loginPage?.waitForPageLoaded();
   await this.loginPage?.fillPassword(process.env.PASSWORD!);
-  await this.loginPage?.clickContinue();
-  await this.mainMenu?.waitForPageLoaded();
-  await this.mainMenu?.waitForSelector(this.mainMenu?.elements.clientsMenu);
+
+  const responsePromise = this.page?.waitForResponse((response) => {
+    return response.url().includes('/oauth/token') && response.status() === 200;
+  });
+
+  await this.loginPage?.clickContinue(),
+  await this.mainMenu?.waitForPageLoaded(),
+  await this.mainMenu?.waitForSelector(this.mainMenu?.elements.clientsMenu)
+  
+  try {
+    const responseBody = await responsePromise;
+    const response = await responseBody?.json();
+    if (response){
+      const token = response.access_token;
+      this.shareData.token = token;
+    }
+  } catch {}
+
   const isClientsMenuVisible = await this.mainMenu?.isClientsMenuVisible();
   const isOrgMenuVisible = await this.mainMenu?.isOrgMenuVisible();
   const isSettingsMenuVisible = await this.mainMenu?.isSettingsMenuVisible();
   expect(isClientsMenuVisible).toBeTruthy();
   expect(isOrgMenuVisible).toBeTruthy();
   expect(isSettingsMenuVisible).toBeTruthy();
+
 });
 
 When('I login with credentials', async function (this: CustomWorld, dataTable: DataTable) {
@@ -39,11 +55,11 @@ When('I login with credentials', async function (this: CustomWorld, dataTable: D
 Then('I should be redirected to the dashboard', async function (this: CustomWorld) {
   await this.mainMenu?.waitForPageLoaded();
   await this.mainMenu?.waitForSelector(this.mainMenu?.elements.clientsMenu);
-  
+
   const isClientsMenuVisible = await this.mainMenu?.isClientsMenuVisible();
   const isOrgMenuVisible = await this.mainMenu?.isOrgMenuVisible();
   const isSettingsMenuVisible = await this.mainMenu?.isSettingsMenuVisible();
-  
+
   expect(isClientsMenuVisible).toBeTruthy();
   expect(isOrgMenuVisible).toBeTruthy();
   expect(isSettingsMenuVisible).toBeTruthy();

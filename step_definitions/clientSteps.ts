@@ -2,6 +2,7 @@ import { Given, When, Then, DataTable } from '@cucumber/cucumber';
 import { expect } from '@playwright/test';
 import { CustomWorld } from '../support/world';
 import { generateFakeClient } from '../src/utils/fakeData'
+import * as apiHelper from '../src/utils/apiHelper'
 
 const createClient = async (world: CustomWorld, firstName: string, lastName: string, clientType: string) => {
   if (firstName.toLowerCase() === 'random') {
@@ -72,6 +73,45 @@ When(`I create a new client with the following details:`, async function (this: 
 
 When(`I create a new client with {string} and {string} with client type {string}`, async function (this: CustomWorld, firstName: string, lastName: string, clientType: string) {
   await createClient(this, firstName, lastName, clientType);
+});
+
+When(`I create a new client with {string} and {string} and client type {string} by API`, async function (this: CustomWorld, firstName: string, lastName: string, clientType: string) {
+  if (firstName.toLowerCase() === 'random') {
+    firstName = this.faker.person.firstName() + ' ' + this.faker.string.alphanumeric(10);
+  }
+  if (lastName.toLowerCase() === 'random') {
+    lastName = this.faker.person.lastName();
+  }
+  const today = new Date();
+  const createdDate = today.toLocaleDateString('en-US', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  });
+  this.shareData.client = {
+    firstName,
+    lastName,
+    clientType,
+    createdDate: createdDate
+  };
+  const clientData = {
+    firstName: firstName,
+    lastName: lastName,
+    type: clientType.toUpperCase(),
+    bio: "",
+  };
+  if (this.apiContext) {
+    const response = await apiHelper.createClient(this.apiContext, clientData, this.shareData.token);
+    this.shareData.client.clientId = `client-${response.data.createClient.id}`;
+    this.shareData.clientId = response.data.createClient.id;
+  }
+});
+
+When(`I archive the client by API`, async function (this: CustomWorld) {
+  const clientId = this.shareData.clientId;
+  if (this.apiContext && clientId) {
+    await apiHelper.archiveClient(this.apiContext, clientId, this.shareData.token);
+  }
 });
 
 When(`I create a random client`, async function (this: CustomWorld) {
